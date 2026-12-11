@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="../">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Conta — Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="topbar"></div><div id="header"></div><div id="nav"></div>
+  <main>
+    <div class="account-page container">
+      <div class="account-page__inner">
+        <nav class="account-sidebar">
+          <a href="minha-conta.html" class="active">Meus Dados</a>
+          <a href="meus-pedidos.html">Meus Pedidos</a>
+          <a href="#" id="logout-btn">Sair</a>
+        </nav>
+        <div style="flex:1">
+          <h1 style="font-size:var(--fs-600);margin-bottom:var(--sp-6)">Meus Dados</h1>
+          <div id="user-info" style="margin-bottom:var(--sp-8)">
+            <p style="color:var(--c-texto-suave)">Carregando…</p>
+          </div>
+          <h2 style="font-size:var(--fs-500);margin-bottom:var(--sp-4)">Endereços</h2>
+          <div id="addresses-list">
+            <p style="color:var(--c-texto-suave)">Carregando…</p>
+          </div>
+          <button class="btn btn--outline" id="add-address-btn" style="margin-top:var(--sp-4)" hidden>
+            + Adicionar endereço
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { requireAuth, logout } from "../js/auth.js";
+    import { getMe, getAddresses } from "../js/api.js";
+
+    requireAuth();
+
+    document.getElementById("logout-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      logout();
+      window.location.replace("login.html");
+    });
+
+    async function loadPage() {
+      try {
+        const [user, addrs] = await Promise.all([getMe(), getAddresses()]);
+
+        document.getElementById("user-info").innerHTML = `
+          <p><strong>Nome:</strong> ${user.name}</p>
+          <p style="margin-top:var(--sp-2)"><strong>E-mail:</strong> ${user.email}</p>`;
+
+        const addrEl = document.getElementById("addresses-list");
+        if (!addrs.length) {
+          addrEl.innerHTML = "<p style='color:var(--c-texto-suave)'>Nenhum endereço cadastrado.</p>";
+        } else {
+          addrEl.innerHTML = addrs.map(a => `
+            <div class="address-card" style="border:1px solid var(--c-borda);border-radius:var(--radius);padding:var(--sp-4);margin-bottom:var(--sp-3)">
+              <p>${a.street}, ${a.number}${a.complement ? ` — ${a.complement}` : ""}</p>
+              <p>${a.neighborhood} — ${a.city}/${a.state} — CEP ${a.cep}</p>
+              ${a.is_default ? '<span style="font-size:var(--fs-300);color:var(--c-azul);font-weight:600">Padrão</span>' : ""}
+            </div>`).join("");
+        }
+        document.getElementById("add-address-btn").hidden = false;
+      } catch {
+        document.getElementById("user-info").innerHTML =
+          "<p style='color:red'>Erro ao carregar dados. <a href='login.html'>Faça login novamente.</a></p>";
+      }
+    }
+
+    loadPage();
+  </script>
+</body>
+</html>

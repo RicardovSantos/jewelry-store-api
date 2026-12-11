@@ -1,0 +1,23 @@
+# Claude Code (configurações locais da máquina)
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Variáveis de ambiente / segredos
+.env
+.env.local
+.env.*.local
+
+# Node / tooling de frontend (fases futuras)
+node_modules/
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db

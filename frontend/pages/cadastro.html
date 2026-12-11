@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="../">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro — Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="topbar"></div><div id="header"></div>
+  <main>
+    <div class="auth-page container">
+      <div class="auth-box">
+        <h1 class="auth-box__title">Criar Conta</h1>
+        <form id="cadastro-form" class="form-grid" novalidate>
+          <div class="form-group"><label for="nome">Nome completo *</label><input id="nome" name="nome" type="text" required autocomplete="name"></div>
+          <div class="form-group"><label for="email">E-mail *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+          <div class="form-group"><label for="telefone">Telefone</label><input id="telefone" name="telefone" type="tel" autocomplete="tel"></div>
+          <div class="form-group"><label for="senha">Senha *</label><input id="senha" name="senha" type="password" required autocomplete="new-password" minlength="8"></div>
+          <div class="form-group"><label for="conf-senha">Confirmar senha *</label><input id="conf-senha" name="conf-senha" type="password" required autocomplete="new-password"></div>
+          <button class="btn btn--dark" type="submit" style="width:100%;padding:var(--sp-3)">Criar Conta</button>
+        </form>
+        <p class="auth-box__footer">Já tem conta? <a href="login.html">Entrar</a></p>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { register, isLoggedIn } from "../js/auth.js";
+
+    const ROOT = document.documentElement.dataset.root ?? "";
+    if (isLoggedIn()) window.location.replace(ROOT + "pages/minha-conta.html");
+
+    const form  = document.getElementById("cadastro-form");
+    const error = document.createElement("p");
+    error.style.cssText = "color:red;margin-top:var(--sp-2);font-size:var(--fs-300)";
+    form.after(error);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      error.textContent = "";
+      if (form.senha.value !== form["conf-senha"].value) {
+        error.textContent = "As senhas não coincidem.";
+        return;
+      }
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      btn.textContent = "Criando conta…";
+      try {
+        await register(form.nome.value, form.email.value, form.senha.value);
+        window.location.replace(ROOT + "pages/minha-conta.html");
+      } catch (err) {
+        error.textContent = err.status === 409 ? "E-mail já cadastrado." : "Erro ao criar conta. Tente novamente.";
+        btn.disabled = false;
+        btn.textContent = "Criar Conta";
+      }
+    });
+  </script>
+</body>
+</html>

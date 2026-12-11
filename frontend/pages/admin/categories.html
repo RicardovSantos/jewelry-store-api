@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categorias — Admin | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="_admin.css">
+</head>
+<body>
+<div class="admin-layout" id="app"></div>
+<script type="module">
+import { requireAdminAuth, renderSidebar, initLogout, apiFetch, API, toast, esc } from "./_admin.js";
+requireAdminAuth();
+
+document.getElementById("app").innerHTML = `
+  ${renderSidebar("categories.html")}
+  <div class="admin-main">
+    <div class="admin-header">
+      <h1>Categorias & Coleções</h1>
+      <button class="btn-sm btn-sm--primary" id="btn-new-cat">+ Categoria</button>
+    </div>
+    <div class="admin-content">
+      <div id="form-wrap" style="display:none;margin-bottom:var(--sp-6)">
+        <div class="admin-form">
+          <h2 style="font-family:var(--ff-serif);font-size:var(--fs-500);margin-bottom:var(--sp-4)" id="form-title">Nova Categoria</h2>
+          <form id="cat-form" novalidate>
+            <input type="hidden" name="type" value="category">
+            <input type="hidden" name="id" value="">
+            <div class="form-row">
+              <div class="form-group"><label>Nome *</label><input name="name" required></div>
+              <div class="form-group"><label>Slug *</label><input name="slug" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Ordem de exibição</label><input name="display_order" type="number" value="0"></div>
+              <div class="form-group"><label>URL da imagem</label><input name="image_url" placeholder="https://..."></div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-sm btn-sm--primary">Salvar</button>
+              <button type="button" class="btn-sm btn-sm--ghost" id="cancel-btn">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6)">
+        <div>
+          <h2 style="font-family:var(--ff-serif);font-size:var(--fs-500);margin-bottom:var(--sp-4)">Categorias</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Nome</th><th>Slug</th><th>Ordem</th><th></th></tr></thead>
+              <tbody id="cat-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)">
+            <h2 style="font-family:var(--ff-serif);font-size:var(--fs-500)">Coleções</h2>
+            <button class="btn-sm btn-sm--primary" id="btn-new-col">+ Coleção</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Nome</th><th>Slug</th><th>Ordem</th><th></th></tr></thead>
+              <tbody id="col-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+initLogout();
+const form = document.getElementById("cat-form");
+const wrap = document.getElementById("form-wrap");
+const formTitle = document.getElementById("form-title");
+
+function showForm(type, data = null) {
+  form.reset();
+  form.type.value = type;
+  form.id.value = data?.id ?? "";
+  form.name.value = data?.name ?? "";
+  form.slug.value = data?.slug ?? "";
+  form.display_order.value = data?.display_order ?? "0";
+  form.image_url.value = data?.image_url ?? "";
+  formTitle.textContent = data
+    ? `Editar ${type === "category" ? "Categoria" : "Coleção"}`
+    : `Nova ${type === "category" ? "Categoria" : "Coleção"}`;
+  wrap.style.display = "";
+  form.name.focus();
+}
+
+document.getElementById("btn-new-cat").addEventListener("click", () => showForm("category"));
+document.getElementById("btn-new-col").addEventListener("click", () => showForm("collection"));
+document.getElementById("cancel-btn").addEventListener("click", () => { wrap.style.display = "none"; });
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const type = fd.get("type");
+  const id   = fd.get("id");
+  const payload = {
+    name: fd.get("name"), slug: fd.get("slug"),
+    display_order: parseInt(fd.get("display_order") ?? "0"),
+    image_url: fd.get("image_url") ?? "",
+    is_active: true,
+  };
+  try {
+    if (type === "category") {
+      if (id) await apiFetch(`${API}/categories/${id}`, { method: "PUT", body: payload });
+      else    await apiFetch(`${API}/categories`,       { method: "POST", body: payload });
+    } else {
+      await apiFetch(`${API}/collections`, { method: "POST", body: payload });
+    }
+    toast("Salvo!");
+    wrap.style.display = "none";
+    loadAll();
+  } catch (err) { toast(err.message ?? "Erro.", "error"); }
+});
+
+async function loadAll() {
+  const [cats, cols] = await Promise.all([
+    apiFetch("/api/categories"),
+    apiFetch("/api/collections"),
+  ]);
+  renderList("cat-body", cats ?? [], "category");
+  renderList("col-body", cols ?? [], "collection");
+}
+
+function renderList(tbodyId, list, type) {
+  document.getElementById(tbodyId).innerHTML = list.length ? list.map(item => `
+    <tr>
+      <td>${esc(item.name)}</td>
+      <td><small style="color:var(--c-texto-suave)">${esc(item.slug)}</small></td>
+      <td>${item.display_order}</td>
+      <td><button class="btn-sm btn-sm--ghost" onclick='editItem(${JSON.stringify(item)}, "${type}")'>Editar</button></td>
+    </tr>`).join("") :
+    `<tr><td colspan="4" style="text-align:center;padding:var(--sp-4);color:var(--c-texto-suave)">Nenhum item.</td></tr>`;
+}
+
+window.editItem = (item, type) => showForm(type, item);
+
+loadAll();
+</script>
+</body>
+</html>

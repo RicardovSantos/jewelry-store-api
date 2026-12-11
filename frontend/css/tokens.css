@@ -1,0 +1,43 @@
+:root {
+  /* Cores */
+  --c-azul: #2E6DB4;
+  --c-cinza-claro: #F4F4F4;
+  --c-preto: #111111;
+  --c-branco: #FFFFFF;
+  --c-rosa: #F6DCDC;
+  --c-dourado: #C9A24B;
+  --c-texto: #1A1A1A;
+  --c-texto-suave: #6B6B6B;
+  --c-borda: #E5E5E5;
+  --gradient: linear-gradient(90deg, var(--c-dourado), var(--c-azul));
+
+  /* Tipografia */
+  --ff-serif: "Cormorant Garamond", Georgia, serif;
+  --ff-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+
+  --fs-300: 0.8125rem;
+  --fs-400: 1rem;
+  --fs-500: 1.25rem;
+  --fs-600: 1.5rem;
+  --fs-700: 2rem;
+  --fs-800: 2.75rem;
+
+  /* Espaçamento (escala 4px) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+
+  /* Forma */
+  --radius: 8px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10);
+
+  /* Layout */
+  --container: 1200px;
+}

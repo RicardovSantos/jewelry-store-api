@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cupons — Admin | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="_admin.css">
+</head>
+<body>
+<div class="admin-layout" id="app"></div>
+<script type="module">
+import { requireAdminAuth, renderSidebar, initLogout, apiFetch, API, formatBRL, toast } from "./_admin.js";
+requireAdminAuth();
+
+document.getElementById("app").innerHTML = `
+  ${renderSidebar("coupons.html")}
+  <div class="admin-main">
+    <div class="admin-header">
+      <h1>Cupons</h1>
+      <button class="btn-sm btn-sm--primary" id="btn-new">+ Novo Cupom</button>
+    </div>
+    <div class="admin-content">
+      <div id="form-wrap" style="display:none;margin-bottom:var(--sp-6)">
+        <div class="admin-form">
+          <h2 style="font-family:var(--ff-serif);font-size:var(--fs-500);margin-bottom:var(--sp-4)">Novo Cupom</h2>
+          <form id="coupon-form" novalidate>
+            <div class="form-row">
+              <div class="form-group"><label>Código *</label><input name="code" required style="text-transform:uppercase"></div>
+              <div class="form-group"><label>Tipo</label>
+                <select name="discount_type">
+                  <option value="percent">Percentual (%)</option>
+                  <option value="fixed">Fixo (R$)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Valor do desconto *</label><input name="discount_value" type="number" step="0.01" required></div>
+              <div class="form-group"><label>Pedido mínimo (R$)</label><input name="min_order_total" type="number" step="0.01" value="0"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Limite de usos</label><input name="usage_limit" type="number" placeholder="Ilimitado"></div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-sm btn-sm--primary">Salvar</button>
+              <button type="button" class="btn-sm btn-sm--ghost" id="cancel-btn">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Código</th><th>Tipo</th><th>Valor</th><th>Mínimo</th><th>Usos</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="coupons-body"><tr><td colspan="7" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+initLogout();
+const form = document.getElementById("coupon-form");
+const wrap = document.getElementById("form-wrap");
+let coupons = [];
+
+// O endpoint de listagem de cupons para admin não existe ainda — usamos o validate endpoint
+// Criamos um endpoint GET /api/admin/coupons mais tarde; por enquanto listamos via tabela estática
+async function load() {
+  // TODO: GET /api/admin/coupons — por ora mostra vazio com mensagem
+  document.getElementById("coupons-body").innerHTML =
+    `<tr><td colspan="7" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Use o formulário para criar cupons. Listagem completa na próxima versão.</td></tr>`;
+}
+
+document.getElementById("btn-new").addEventListener("click", () => {
+  form.reset(); wrap.style.display = ""; form.code.focus();
+});
+document.getElementById("cancel-btn").addEventListener("click", () => { wrap.style.display = "none"; });
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const payload = {
+    code: fd.get("code").toUpperCase(),
+    discount_type: fd.get("discount_type"),
+    discount_value: parseFloat(fd.get("discount_value")),
+    min_order_total: parseFloat(fd.get("min_order_total") ?? "0"),
+    usage_limit: fd.get("usage_limit") ? parseInt(fd.get("usage_limit")) : null,
+    is_active: true,
+  };
+  try {
+    await apiFetch(`${API}/coupons`, { method: "POST", body: payload });
+    toast("Cupom criado!");
+    wrap.style.display = "none";
+    form.reset();
+  } catch (err) {
+    toast(err.message ?? "Erro ao criar cupom.", "error");
+  }
+});
+
+window.deactivateCoupon = async (code) => {
+  if (!confirm(`Desativar cupom "${code}"?`)) return;
+  try {
+    await apiFetch(`${API}/coupons/${code}/deactivate`, { method: "PATCH" });
+    toast("Cupom desativado.");
+    load();
+  } catch { toast("Erro.", "error"); }
+};
+
+load();
+</script>
+</body>
+</html>

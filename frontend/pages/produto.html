@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="../">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produto — Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="topbar"></div><div id="header"></div><div id="nav"></div>
+  <main>
+    <div class="product-page container">
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="product-page__inner" id="product-content">
+        <div class="loading" style="grid-column:1/-1"></div>
+      </div>
+    </div>
+    <section class="section container" id="related-section" hidden>
+      <div class="section__header"><h2 class="section__title">Você também pode gostar</h2></div>
+      <div class="product-grid" id="related-grid"></div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/produto.js"></script>
+</body>
+</html>

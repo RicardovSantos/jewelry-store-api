@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" fill="none">
+  <rect width="1200" height="480" fill="#F9F5F0"/>
+  <rect x="0" y="0" width="560" height="480" fill="#F0EBE3"/>
+  <text x="80" y="180" font-family="'Cormorant Garamond',Georgia,serif" font-size="72" font-weight="600" fill="#111">DESAPEGO</text>
+  <text x="80" y="255" font-family="'Cormorant Garamond',Georgia,serif" font-size="72" font-weight="600" fill="#111">DAS</text>
+  <text x="80" y="330" font-family="'Cormorant Garamond',Georgia,serif" font-size="72" font-weight="600" fill="#111">FAVORITAS</text>
+  <text x="80" y="390" font-family="Montserrat,sans-serif" font-size="16" fill="#6B6B6B">Peças selecionadas com descontos especiais</text>
+  <!-- placeholder de imagem de produto no hero -->
+  <rect x="620" y="60" width="360" height="360" rx="180" fill="#E8E0D5"/>
+  <text x="800" y="250" font-family="Montserrat,sans-serif" font-size="14" fill="#C9A24B" text-anchor="middle">[ foto do produto ]</text>
+</svg>

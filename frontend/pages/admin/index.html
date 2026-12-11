@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Admin | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="_admin.css">
+</head>
+<body>
+  <div class="admin-layout" id="app"></div>
+  <script type="module">
+    import { requireAdminAuth, renderSidebar, initLogout, apiFetch, API, formatBRL, statusBadge, esc } from "./_admin.js";
+    requireAdminAuth();
+
+    document.getElementById("app").innerHTML = `
+      ${renderSidebar("index.html")}
+      <div class="admin-main">
+        <div class="admin-header"><h1>Dashboard</h1></div>
+        <div class="admin-content">
+          <div class="stat-cards" id="stats">
+            <div class="stat-card"><div class="stat-card__label">Produtos</div><div class="stat-card__value" id="st-products">—</div></div>
+            <div class="stat-card"><div class="stat-card__label">Pedidos</div><div class="stat-card__value" id="st-orders">—</div></div>
+            <div class="stat-card"><div class="stat-card__label">Newsletter</div><div class="stat-card__value" id="st-nl">—</div></div>
+          </div>
+          <h2 style="font-family:var(--ff-serif);font-size:var(--fs-500);margin-bottom:var(--sp-4)">Últimos Pedidos</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody id="recent-orders"><tr><td colspan="4" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Carregando…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+
+    initLogout();
+
+    async function load() {
+      const [products, orders, nl] = await Promise.all([
+        apiFetch(`${API}/products`),
+        apiFetch(`${API}/orders`),
+        apiFetch(`${API}/newsletter`),
+      ]);
+      if (products) document.getElementById("st-products").textContent = products.total;
+      if (orders)   document.getElementById("st-orders").textContent = orders.length;
+      if (nl)       document.getElementById("st-nl").textContent = nl.length;
+
+      if (orders?.length) {
+        document.getElementById("recent-orders").innerHTML = orders.slice(0, 10).map(o => `
+          <tr>
+            <td><a href="orders.html" style="color:var(--c-azul)">#${o.id}</a></td>
+            <td>${esc(o.customer_name)}</td>
+            <td>${formatBRL(o.total)}</td>
+            <td>${statusBadge(o.status)}</td>
+          </tr>`).join("");
+      } else if (orders) {
+        document.getElementById("recent-orders").innerHTML =
+          `<tr><td colspan="4" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Nenhum pedido ainda.</td></tr>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

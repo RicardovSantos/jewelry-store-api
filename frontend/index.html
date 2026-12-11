@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Semijoias — Semijoias &amp; Acessórios</title>
+  <meta name="description" content="Semijoias e acessórios femininos de qualidade. Colares, brincos, pulseiras, anéis e muito mais.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css?v=10">
+  <link rel="stylesheet" href="css/pages.css?v=7">
+</head>
+<body>
+
+  <div id="topbar"></div>
+  <div id="header"></div>
+  <div id="nav"></div>
+  <div id="ticker"></div>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero">
+      <!-- Carrossel automático (fundo no mobile, coluna direita no desktop) -->
+      <div class="hero__carousel" id="hero-carousel">
+        <div class="hero__slide hero__slide--active" style="background-image:url('assets/img/hero-1.svg')"></div>
+        <div class="hero__slide" style="background-image:url('assets/img/hero-2.svg')"></div>
+        <div class="hero__slide" style="background-image:url('assets/img/hero-3.svg')"></div>
+        <div class="hero__dots" id="hero-dots" aria-hidden="true"></div>
+      </div>
+      <!-- Conteúdo (overlay sobre a imagem no mobile, coluna esquerda no desktop) -->
+      <div class="hero__content">
+        <p class="hero__label">Coleção especial</p>
+        <h1 class="hero__title">Desapego<br>das Favoritas</h1>
+        <p class="hero__desc">Peças selecionadas com descontos especiais</p>
+        <a class="btn hero__cta" href="pages/categoria.html?colecao=desapego">Ver peças</a>
+      </div>
+    </section>
+
+    <!-- Benefícios -->
+    <section class="benefits">
+      <div class="benefits__grid container">
+        <div class="benefit">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="assets/icons/icons.svg#icon-card"/></svg>
+          <p class="benefit__title">Até 6x Sem Juros</p>
+          <p class="benefit__desc">No cartão de crédito</p>
+        </div>
+        <div class="benefit">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="assets/icons/icons.svg#icon-pix"/></svg>
+          <p class="benefit__title">5% de Desconto</p>
+          <p class="benefit__desc">Pagando com PIX</p>
+        </div>
+        <div class="benefit">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="assets/icons/icons.svg#icon-truck"/></svg>
+          <p class="benefit__title">Enviamos para todo o Brasil</p>
+          <p class="benefit__desc">Pedido em menos de 24h</p>
+        </div>
+        <div class="benefit">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="assets/icons/icons.svg#icon-tag"/></svg>
+          <p class="benefit__title">Ganhe 10% Off</p>
+          <p class="benefit__desc">1ª compra — cupom PRIMEIRA10</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorias -->
+    <section class="cat-carousel">
+      <div class="container">
+        <h2 class="cat-carousel__title">Categorias</h2>
+        <div class="cat-carousel__wrapper">
+          <button class="cat-carousel__arrow cat-carousel__arrow--prev" id="cat-prev" aria-label="Anterior">&#8249;</button>
+          <div class="cat-carousel__viewport">
+            <div class="cat-carousel__track" id="cat-track">
+              <div class="loading"></div>
+            </div>
+          </div>
+          <button class="cat-carousel__arrow cat-carousel__arrow--next" id="cat-next" aria-label="Próximo">&#8250;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lançamentos -->
+    <section class="section">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Lançamentos</h2>
+          <a class="section__link" href="pages/categoria.html?colecao=lancamentos">Ver todos</a>
+        </div>
+        <div class="product-grid" id="grid-lancamentos">
+          <div class="loading" style="grid-column:1/-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner Copa 26 -->
+    <section style="background:#F0EBE3; padding:var(--sp-8) 0; text-align:center;">
+      <div class="container">
+        <p style="font-size:var(--fs-300);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c-azul);margin-bottom:var(--sp-2)">Coleção Especial</p>
+        <h2 style="font-size:var(--fs-700)">Favorita na Copa 26</h2>
+        <p style="color:var(--c-texto-suave);margin:var(--sp-3) 0 var(--sp-6)">Acessórios em verde, amarelo e azul para torcer com estilo.</p>
+        <a class="btn btn--dark" href="pages/categoria.html?colecao=copa-26">Ver coleção</a>
+      </div>
+    </section>
+
+    <!-- Mais Vendidos -->
+    <section class="section">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Mais Vendidos</h2>
+          <a class="section__link" href="pages/categoria.html?colecao=mais-vendidos">Ver todos</a>
+        </div>
+        <div class="product-grid" id="grid-mais-vendidos">
+          <div class="loading" style="grid-column:1/-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desapego -->
+    <section class="section" style="background:var(--c-cinza-claro);">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Desapego das Favoritas</h2>
+          <a class="section__link" href="pages/categoria.html?colecao=desapego">Ver todos</a>
+        </div>
+        <div class="product-grid" id="grid-desapego">
+          <div class="loading" style="grid-column:1/-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module" src="js/main.js?v=5"></script>
+  <script type="module" src="js/pages/home.js?v=5"></script>
+</body>
+</html>

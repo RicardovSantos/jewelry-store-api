@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Login | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <style>
+    body { background: var(--c-cinza-claro); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .admin-login { background: #fff; border-radius: var(--radius); padding: var(--sp-8); width: min(100% - 2rem, 400px); box-shadow: var(--shadow-md); }
+    .admin-login h1 { font-family: var(--ff-serif); font-size: var(--fs-600); margin-bottom: var(--sp-6); text-align: center; }
+    .form-group { margin-bottom: var(--sp-4); }
+    .form-group label { display: block; font-size: var(--fs-300); font-weight: 600; margin-bottom: var(--sp-1); }
+    .form-group input { width: 100%; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-borda); border-radius: var(--radius); font: inherit; }
+    .error-msg { color: red; font-size: var(--fs-300); margin-top: var(--sp-2); }
+  </style>
+</head>
+<body>
+  <div class="admin-login">
+    <h1>Admin</h1>
+    <form id="admin-login-form" novalidate>
+      <div class="form-group"><label>E-mail</label><input type="email" name="email" required autocomplete="email"></div>
+      <div class="form-group"><label>Senha</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <button class="btn btn--dark" type="submit" style="width:100%;padding:var(--sp-3)">Entrar</button>
+    </form>
+    <p class="error-msg" id="err" hidden></p>
+  </div>
+  <script type="module">
+    const form = document.getElementById("admin-login-form");
+    const err  = document.getElementById("err");
+
+    // se já logado, vai para dashboard
+    if (localStorage.getItem("admin_token")) location.replace("index.html");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const btn = form.querySelector("button");
+      btn.disabled = true; btn.textContent = "Entrando…";
+      try {
+        const r = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email.value, password: form.password.value }),
+        });
+        if (!r.ok) throw new Error(r.status === 401 ? "Credenciais inválidas." : "Erro ao entrar.");
+        const data = await r.json();
+        // verifica se é admin
+        const me = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${data.access_token}` } });
+        const user = await me.json();
+        if (!user.is_admin) throw new Error("Acesso restrito a administradores.");
+        localStorage.setItem("admin_token", data.access_token);
+        location.replace("index.html");
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.hidden = false;
+        btn.disabled = false; btn.textContent = "Entrar";
+      }
+    });
+  </script>
+</body>
+</html>

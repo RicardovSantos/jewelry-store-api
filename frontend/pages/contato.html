@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="../">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato — Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="topbar"></div><div id="header"></div><div id="nav"></div>
+  <main><div class="institutional container">
+    <h1>Contato</h1>
+    <p>Estamos aqui para ajudar! Entre em contato por um dos canais abaixo ou preencha o formulário.</p>
+    <ul>
+      <li>WhatsApp: (00) 00000-0000</li>
+      <li>E-mail: contato@loja-demo.example</li>
+      <li>Horário: Segunda a Sexta, 9h–18h</li>
+    </ul>
+    <h2>Envie uma Mensagem</h2>
+    <form class="form-grid" id="contact-form" novalidate>
+      <div class="form-group"><label for="cn">Nome *</label><input id="cn" name="nome" type="text" required></div>
+      <div class="form-group"><label for="ce">E-mail *</label><input id="ce" name="email" type="email" required></div>
+      <div class="form-group"><label for="cs">Assunto *</label><input id="cs" name="assunto" type="text" required></div>
+      <div class="form-group">
+        <label for="cm">Mensagem *</label>
+        <textarea id="cm" name="mensagem" rows="5" required style="padding:var(--sp-3);border:1px solid var(--c-borda);border-radius:var(--radius);font:inherit;resize:vertical;width:100%"></textarea>
+      </div>
+      <button class="btn btn--dark" type="submit" style="justify-self:start;padding:var(--sp-3) var(--sp-8)">Enviar</button>
+    </form>
+  </div></main>
+  <div id="footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { sendContact } from "../js/api.js";
+    const form = document.getElementById("contact-form");
+    const msg  = document.createElement("p");
+    msg.style.cssText = "margin-top:var(--sp-3);font-size:var(--fs-300)";
+    form.after(msg);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = "Enviando…";
+      try {
+        await sendContact(form.nome.value, form.email.value,
+          `[${form.assunto.value}] ${form.mensagem.value}`);
+        msg.style.color = "green";
+        msg.textContent = "Mensagem enviada! Retornaremos em breve.";
+        form.reset();
+      } catch {
+        msg.style.color = "red";
+        msg.textContent = "Erro ao enviar. Tente novamente.";
+      }
+      btn.disabled = false;
+      btn.textContent = "Enviar";
+    });
+  </script>
+</body>
+</html>

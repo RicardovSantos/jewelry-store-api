@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-root="../">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrinho — Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="topbar"></div><div id="header"></div><div id="nav"></div>
+  <main>
+    <div class="cart-page container">
+      <h1 class="cart-page__title">Carrinho</h1>
+      <div class="cart-page__inner">
+        <div id="cart-items"></div>
+        <aside class="cart-summary" id="cart-summary" hidden>
+          <h2 class="cart-summary__title">Resumo</h2>
+          <div class="cart-summary__row"><span>Subtotal</span><span id="summary-subtotal"></span></div>
+          <div class="cart-summary__row"><span>Frete</span><span>Calcular no checkout</span></div>
+          <div class="coupon-form">
+            <input type="text" id="coupon-input" placeholder="Cupom de desconto" aria-label="Cupom">
+            <button id="coupon-btn">Aplicar</button>
+          </div>
+          <div class="cart-summary__row cart-summary__row--total"><span>Total</span><span id="summary-total"></span></div>
+          <a class="btn btn--dark" href="checkout.html" style="width:100%;text-align:center;padding:var(--sp-3)">Finalizar Compra</a>
+          <a href="../index.html" style="text-align:center;font-size:var(--fs-300);color:var(--c-texto-suave)">Continuar comprando</a>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/carrinho.js"></script>
+</body>
+</html>

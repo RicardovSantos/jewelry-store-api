@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24">
+  <g fill="#1a1a1a">
+    <rect x="4" y="4" width="2" height="16"/>
+    <rect x="8" y="4" width="1" height="16"/>
+    <rect x="11" y="4" width="2" height="16"/>
+    <rect x="15" y="4" width="1" height="16"/>
+    <rect x="18" y="4" width="3" height="16"/>
+    <rect x="23" y="4" width="1" height="16"/>
+    <rect x="26" y="4" width="2" height="16"/>
+    <rect x="30" y="4" width="1" height="16"/>
+  </g>
+  <text x="38" y="16.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" letter-spacing="0.8">BOLETO</text>
+</svg>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos — Admin | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="_admin.css">
+</head>
+<body>
+<div class="admin-layout" id="app"></div>
+<script type="module">
+import { requireAdminAuth, renderSidebar, initLogout, apiFetch, API, formatBRL, statusBadge, esc } from "./_admin.js";
+requireAdminAuth();
+
+document.getElementById("app").innerHTML = `
+  ${renderSidebar("orders.html")}
+  <div class="admin-main">
+    <div class="admin-header"><h1>Pedidos</h1></div>
+    <div class="admin-content">
+      <div class="admin-table-wrap">
+        <div class="table-toolbar">
+          <input type="search" id="search" placeholder="Buscar cliente ou e-mail…">
+          <span id="total-label" style="font-size:var(--fs-300);color:var(--c-texto-suave)"></span>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Cliente</th><th>E-mail</th><th>Total</th><th>Status</th><th>Data</th></tr></thead>
+          <tbody id="orders-body"><tr><td colspan="6" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+initLogout();
+let allOrders = [];
+
+async function load() {
+  const data = await apiFetch(`${API}/orders`);
+  if (!data) return;
+  allOrders = data;
+  document.getElementById("total-label").textContent = `${data.length} pedido(s)`;
+  render(allOrders);
+}
+
+function render(list) {
+  const tbody = document.getElementById("orders-body");
+  tbody.innerHTML = list.length ? list.map(o => `
+    <tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${esc(o.customer_name)}</td>
+      <td>${esc(o.customer_email)}</td>
+      <td>${formatBRL(o.total)}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--c-texto-suave);font-size:11px">${o.created_at ? new Date(o.created_at).toLocaleDateString("pt-BR") : "—"}</td>
+    </tr>`).join("") :
+    `<tr><td colspan="6" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Nenhum pedido.</td></tr>`;
+}
+
+document.getElementById("search").addEventListener("input", (e) => {
+  const q = e.target.value.toLowerCase();
+  render(q ? allOrders.filter(o => o.customer_name.toLowerCase().includes(q) || o.customer_email.toLowerCase().includes(q)) : allOrders);
+});
+
+load();
+</script>
+</body>
+</html>

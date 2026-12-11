@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Newsletter — Admin | Demo Semijoias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="_admin.css">
+</head>
+<body>
+<div class="admin-layout" id="app"></div>
+<script type="module">
+import { requireAdminAuth, renderSidebar, initLogout, apiFetch, API, esc } from "./_admin.js";
+requireAdminAuth();
+
+document.getElementById("app").innerHTML = `
+  ${renderSidebar("newsletter.html")}
+  <div class="admin-main">
+    <div class="admin-header">
+      <h1>Newsletter</h1>
+      <span id="total-label" style="font-size:var(--fs-300);color:var(--c-texto-suave)"></span>
+    </div>
+    <div class="admin-content">
+      <div class="admin-table-wrap">
+        <div class="table-toolbar">
+          <input type="search" id="search" placeholder="Filtrar por e-mail…">
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>E-mail</th></tr></thead>
+          <tbody id="nl-body"><tr><td colspan="2" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+initLogout();
+let all = [];
+
+async function load() {
+  const data = await apiFetch(`${API}/newsletter`);
+  if (!data) return;
+  all = data;
+  document.getElementById("total-label").textContent = `${data.length} inscritos`;
+  render(all);
+}
+
+function render(list) {
+  document.getElementById("nl-body").innerHTML = list.length ? list.map((s, i) => `
+    <tr><td style="color:var(--c-texto-suave)">${i + 1}</td><td>${esc(s.email)}</td></tr>`).join("") :
+    `<tr><td colspan="2" style="text-align:center;padding:var(--sp-6);color:var(--c-texto-suave)">Nenhum inscrito.</td></tr>`;
+}
+
+document.getElementById("search").addEventListener("input", (e) => {
+  const q = e.target.value.toLowerCase();
+  render(q ? all.filter(s => s.email.toLowerCase().includes(q)) : all);
+});
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Produto de demonstração 06">
+<rect width="600" height="600" fill="#f6e7d8"/>
+<circle cx="300" cy="270" r="120" fill="none" stroke="#c9a36b" stroke-width="14"/>
+<circle cx="300" cy="150" r="16" fill="#c9a36b"/>
+<text x="300" y="480" font-family="Georgia,serif" font-size="34" text-anchor="middle" fill="#c9a36b">Colar</text>
+<text x="300" y="525" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#c9a36b" opacity=".7">imagem de demonstração</text>
+</svg>
